@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Tailwind v4 turns each --color-* below into a utility
+ * (bg-canvas, text-muted, border-line, ...). Font stack is system-first so the
+ * app works offline inside a Tauri window without loading web fonts.
+ */
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+
+  --color-canvas: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-line: #e3e6ee;
+  --color-ink: #1a2132;
+  --color-muted: #5b6678;
+  --color-faint: #6f7889;
+
+  --color-brand: #4f46e5;
+  --color-brand-hover: #4338ca;
+  --color-brand-soft: #eef0ff;
+
+  --color-ok: #15803d;
+  --color-ok-soft: #ecf7f0;
+  --color-ok-line: #bfe3cc;
+
+  --color-warn: #9a5a06;
+  --color-warn-soft: #fdf5e4;
+  --color-warn-line: #f2d9a6;
+
+  --color-alert: #e5484d;
+  --color-risk: #b42318;
+  --color-risk-soft: #fdf0ee;
+  --color-risk-line: #f3c6c0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cdd2dd transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

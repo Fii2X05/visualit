@@ -1,0 +1,13 @@
+{
+    "name": "visualit/php-parser-addon",
+    "description": "PHP AST Parser Add-on for VisualIT",
+    "authors": [
+        {
+            "name": "Rafi Zeta Fauzan",
+            "email": "rafizf.fauzan25@gmail.com"
+        }
+    ],
+    "require": {
+        "nikic/php-parser": "^5.10"
+    }
+}
