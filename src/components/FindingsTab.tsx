@@ -30,8 +30,8 @@ export const FindingsTab: React.FC<FindingsTabProps> = ({ nodes, onInspectInGrap
     );
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5">
+return (
+    <div className="w-full p-6 space-y-5">
       {/* Bilah Filter Datar */}
       <div className="bg-white border border-slate-200/90 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">

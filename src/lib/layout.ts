@@ -26,9 +26,8 @@ export interface LayoutResult {
 const elk = new ELK();
 
 /**
- * Hierarchical top-to-bottom layout. Each layer becomes an ELK partition, so
- * Presentation sits on top and Persistence at the bottom, and nodes inside a
- * layer stay in their own band. Coordinates come from ELK; nothing is hardcoded.
+ * Hierarchical top-to-bottom layout powered natively by ELK crossing minimization.
+ * Nodes align directly beneath their callers to eliminate spaghetti crossings.
  */
 export async function layoutGraph(
   nodes: GraphNode[],
@@ -43,10 +42,16 @@ export async function layoutGraph(
       "elk.algorithm": "layered",
       "elk.direction": direction,
       "elk.partitioning.activate": "true",
-      "elk.spacing.nodeNode": "40",
-      "elk.layered.spacing.nodeNodeBetweenLayers": "84",
+      "elk.spacing.nodeNode": "32",
+      "elk.spacing.edgeNode": "24",
+      "elk.spacing.edgeEdge": "16",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "76",
+      "elk.layered.spacing.edgeNodeBetweenLayers": "24",
+      "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
+      "elk.layered.thoroughness": "12",
       "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
-      "elk.edgeRouting": "ORTHOGONAL",
+      "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
+      "elk.edgeRouting": "SPLINES",
       "elk.padding": "[top=28,left=28,bottom=28,right=28]",
     },
     children: nodes.map((node) => ({
@@ -67,12 +72,10 @@ export async function layoutGraph(
     positions[child.id] = { x: child.x ?? 0, y: child.y ?? 0 };
   }
 
-  // ELK's typed result has no overall size, so derive it from the placed nodes plus the outer padding.
   const placed = Object.values(positions);
   const width = placed.length ? Math.max(...placed.map((p) => p.x)) + NODE_W + 28 : 0;
   const height = placed.length ? Math.max(...placed.map((p) => p.y)) + NODE_H + 28 : 0;
 
-  // One band per layer: horizontal rows for DOWN, vertical columns for RIGHT.
   const lanes: LaneBox[] = [];
   for (const layer of LAYERS) {
     const members = nodes.filter((n) => n.layer === layer.id).map((n) => positions[n.id]);
@@ -80,11 +83,23 @@ export async function layoutGraph(
     if (direction === "DOWN") {
       const top = Math.min(...members.map((p) => p.y));
       const bottom = Math.max(...members.map((p) => p.y + NODE_H));
-      lanes.push({ layer: layer.id, x: 0, y: top - LANE_PAD, width, height: bottom - top + LANE_PAD + 16 });
+      lanes.push({
+        layer: layer.id,
+        x: 0,
+        y: top - LANE_PAD,
+        width,
+        height: bottom - top + LANE_PAD + 16,
+      });
     } else {
       const left = Math.min(...members.map((p) => p.x));
       const right = Math.max(...members.map((p) => p.x + NODE_W));
-      lanes.push({ layer: layer.id, x: left - LANE_PAD, y: 0, width: right - left + LANE_PAD * 2, height });
+      lanes.push({
+        layer: layer.id,
+        x: left - LANE_PAD,
+        y: 0,
+        width: right - left + LANE_PAD * 2,
+        height,
+      });
     }
   }
 

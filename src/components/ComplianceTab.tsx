@@ -79,8 +79,8 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({ projectName, nodes
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5">
+return (
+    <div className="w-full p-6 space-y-5">
       {/* Header Kontrol & Ekspor */}
       <div className="bg-white border border-slate-200/90 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
