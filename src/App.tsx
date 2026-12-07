@@ -211,7 +211,13 @@ export default function App() {
         onAddProject={openProject}
       />
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      {/* On the flow tab the panel fills the viewport on desktop, so the page itself
+          no longer scrolls there; only the panel's inner areas (graph, detail card) do. */}
+      <main
+        className={`flex min-w-0 flex-1 flex-col overflow-y-auto ${
+          activeTab === "flow" ? "xl:overflow-hidden" : ""
+        }`}
+      >
         <Topbar
           projectName={currentProjectName}
           scan={scan}
@@ -249,7 +255,7 @@ export default function App() {
               totalGaps={summary.controlGaps}
             />
 
-            <section className="mx-6 mb-6 flex min-h-140 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm xl:h-[clamp(700px,calc(100dvh-170px),1000px)] xl:flex-row">
+            <section className="mx-6 mb-6 flex min-h-140 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm xl:min-h-0 xl:flex-1 xl:flex-row">
               <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <Toolbar
                   ref={searchRef}
