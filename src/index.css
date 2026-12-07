@@ -41,6 +41,13 @@
     height: 100%;
   }
 
+  /* The app is a fixed-height window: layout is handled by #root and <main>,
+     so the document itself must never scroll (it produced a stray outer scrollbar). */
+  html,
+  body {
+    overflow: hidden;
+  }
+
   body {
     margin: 0;
     background: var(--color-canvas);
