@@ -21,6 +21,7 @@ import type { GraphEdge, GraphNode, Status } from "../lib/types";
 const BRAND = "#4f46e5";
 const CALL = "#9aa3b5";
 const DB = "#9333ea";
+const MUTED_EDGE = "#cbd5e1";
 
 const nodeTypes = { audit: AuditNode, lane: LaneNode };
 
@@ -118,11 +119,16 @@ function FlowCanvas({
 
   const flowEdges = useMemo<Edge[]>(() => {
     const layerOf = new Map(nodes.map((n) => [n.id, n.layer]));
+    const hasFilter = dimmedIds.size > 0;
+
     return edges.map((edge) => {
       const active = selectedId !== null && (edge.from === selectedId || edge.to === selectedId);
       const inTrace = traceIds === null || (traceIds.has(edge.from) && traceIds.has(edge.to));
+      const inFilter = !hasFilter || !dimmedIds.has(edge.from) || !dimmedIds.has(edge.to);
+      const visible = inTrace && inFilter;
       const crossLayer = layerOf.get(edge.from) !== layerOf.get(edge.to);
-      const color = active ? BRAND : edge.kind === "db" ? DB : CALL;
+      const color = !visible ? MUTED_EDGE : active ? BRAND : edge.kind === "db" ? DB : CALL;
+
       return {
         id: `${edge.from}->${edge.to}`,
         source: edge.from,
@@ -131,14 +137,14 @@ function FlowCanvas({
         markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
         style: {
           stroke: color,
-          strokeWidth: active ? 2.2 : 1.4,
+          strokeWidth: !visible ? 1 : active ? 2.2 : 1.4,
           strokeDasharray: edge.kind === "db" ? "6 5" : undefined,
-          opacity: inTrace ? 1 : 0.12,
+          opacity: visible ? 1 : 0.1,
         },
         animated: traceIds !== null && inTrace && crossLayer,
       };
     });
-  }, [edges, nodes, selectedId, traceIds]);
+  }, [edges, nodes, selectedId, dimmedIds, traceIds]);
 
   // Re-fit when a new layout arrives (new project, first load, or direction change).
   useEffect(() => {
@@ -153,7 +159,6 @@ function FlowCanvas({
     const pos = layout.positions[focus.id];
     if (!pos) return;
     setCenter(pos.x + NODE_W / 2, pos.y + NODE_H / 2, { zoom: Math.max(getZoom(), 0.95), duration: 450 });
-    // `focus` changes identity on every click, so repeated selections still pan.
   }, [focus, layout, setCenter, getZoom]);
 
   return (
